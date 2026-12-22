@@ -15,7 +15,7 @@
 
 ## 输出格式
 
-恰好一个代码块，块外不写任何内容（改稿找不到原稿、反推缺图两种情况除外）。块内依次是七个固定中文小标题，顺序不变：
+恰好一个代码块，块外不写任何内容（改稿找不到原稿、所需参考图缺失两种情况除外）。块内依次是七个固定中文小标题，顺序不变：
 
 ```
 【任务目标】用途、图像类型、第一视觉重点……
@@ -34,8 +34,8 @@
 把 `image-prompt/` 整个文件夹放进 Claude 的个人 skills 目录即可：
 
 ```bash
-mkdir -p ~/.claude/skills
-cp -R image-prompt ~/.claude/skills/image-prompt
+mkdir -p ~/.claude/skills/image-prompt
+cp -R image-prompt/. ~/.claude/skills/image-prompt/
 ```
 
 之后在对话里提到写提示词、反推提示词、优化提示词等需求时，Skill 会自动触发。
@@ -58,14 +58,28 @@ cp -R image-prompt ~/.claude/skills/image-prompt
 - **反推尊重画面本身**：成像方式和人物特征从画面取样，不默认写实摄影、不默认东亚面孔、不默认闭眼低头、不默认平视居中、不默认冷暖。
 - **安全与合规**：不写真实名人姓名、真实商标、品牌 logo 或水印；不生成英文 tag 串。
 
-## 文件结构
+## 文件结构与按需读取
 
-```
+安装时保留整个 `image-prompt/` 目录。使用时直接描述需求，无需手动选择模块。
+
+```text
 image-prompt/
-├── SKILL.md                 # 主文件：工作流、七段格式规范、自检清单、改稿与反推规则
+├── SKILL.md                 # 任务判断、七段写法和通用检查
 └── references/
-    ├── taxonomy.md          # 七段词库：按需取用的维度与用词参考
-    └── examples.md          # 13 条校准范例：对齐长度、密度与语气
+    ├── create.md            # 新主题和画面补全
+    ├── reference.md         # 多图分工、图文取舍和可见信息
+    ├── reverse.md           # 反推的 12 项观察和复刻优先级
+    ├── revise.md            # 原稿选择、局部修改和润色
+    ├── taxonomy.md          # 按题材和视觉维度查词
+    └── examples.md          # 13 条校准范例
 ```
 
-`references/taxonomy.md` 和 `references/examples.md` 由 Skill 按需读取，不需要手动使用。
+| 需求示例 | 任务文件（相对 references/） |
+|---|---|
+| 写一张雪山日出的壁纸 | [create.md](image-prompt/references/create.md) |
+| 只借图一的配色，画一座雪山 | [reference.md](image-prompt/references/reference.md) + [create.md](image-prompt/references/create.md) |
+| 反推这张雪山图的提示词 | [reference.md](image-prompt/references/reference.md) + [reverse.md](image-prompt/references/reverse.md) |
+| 把上一版改成日落 | [revise.md](image-prompt/references/revise.md) |
+| 只把上一版的光线改成参考图里的光线 | [reference.md](image-prompt/references/reference.md) + [revise.md](image-prompt/references/revise.md) |
+
+各任务共用 [七段规范](image-prompt/SKILL.md)，按需查阅 [词库](image-prompt/references/taxonomy.md)。对话中首次生成、题材少见或用户明确要求时，选读 [对应范例](image-prompt/references/examples.md)。
